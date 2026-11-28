@@ -14,7 +14,6 @@
     "rewriteRelativeImportExtensions": true,
     "erasableSyntaxOnly": true,
     "target": "esnext",
-    "types": ["@jest/globals"], // important for jest imports
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
@@ -44,7 +43,9 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "composite": true
   },
-  "include": ["src/**/*.ts", "**/*.test.ts", "test/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "references": [{ "path": "./tsconfig.test.json" }]
 }
