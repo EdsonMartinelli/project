@@ -1,8 +1,6 @@
 import { app } from "./app.ts";
 import type { Server } from "http";
 import { EnvConfig } from "./config/EnvConfig.ts";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
 
 function gracefulShutdown(signal: string, server: Server) {
   console.log(`${signal} signal received: closing HTTP server!`);
