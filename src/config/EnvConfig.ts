@@ -56,7 +56,7 @@ export class EnvConfig {
   }
 
   private static environmentFileConfigResolve(env: string) {
-    if (env === "TEST") return ".env.development";
+    if (env === "TEST") return ".env.test";
     return ".env.development";
   }
 
