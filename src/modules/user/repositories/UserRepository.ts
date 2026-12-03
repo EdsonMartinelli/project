@@ -1,23 +1,28 @@
 import { DrizzleQueryError } from "drizzle-orm";
-import { database } from "../../../config/DatabaseConfig.ts";
-import { usersTable } from "../../../database/schema.ts";
+import { usersTable } from "../../../infra/database/schema.ts";
 import { ResultBuilder, type Result } from "../../../shared/results/Result.ts";
 import { UserRepositoryDTO } from "../dtos/UserRepositoryDTOs.ts";
 import type { IUserRepository } from "./IUserRepository.ts";
 import { DatabaseError } from "pg";
-import { PGConstraints } from "../../../database/constraints/PGConstraints.ts";
+import { PGConstraints } from "../../../infra/database/constraints/PGConstraints.ts";
 import {
   DuplicatedUser,
   InternalError,
   type UserError,
 } from "../errors/UserError.ts";
+import type { DatabaseManager } from "../../../infra/database/DatabaseConfig.ts";
 
 export class UserRepository implements IUserRepository {
+  private databaseManager: DatabaseManager;
+
+  constructor(database: DatabaseManager) {
+    this.databaseManager = database;
+  }
   async createUser(
     user: UserRepositoryDTO,
   ): Promise<Result<UserRepositoryDTO, UserError>> {
     try {
-      await database.insert(usersTable).values(user);
+      await this.databaseManager.getDatabase().insert(usersTable).values(user);
       return ResultBuilder.ok(user);
     } catch (e: unknown) {
       if (

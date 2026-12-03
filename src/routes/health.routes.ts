@@ -1,7 +1,11 @@
 import { Router, type Request, type Response } from "express";
 
-export const healthRouter: Router = Router();
+export function createHealthCheckRouter() {
+  const healthRouter: Router = Router();
 
-healthRouter.get("/", (req: Request, res: Response) => {
-  res.json({ message: "health check passed!" });
-});
+  healthRouter.get("/", (req: Request, res: Response) => {
+    res.json({ message: "health check passed!" });
+  });
+
+  return healthRouter;
+}

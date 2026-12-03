@@ -1,6 +1,8 @@
-import { app } from "./app.ts";
+import { createApp } from "./app.ts";
 import type { Server } from "http";
 import { EnvConfig } from "./config/EnvConfig.ts";
+import { DatabaseDrizzle } from "./infra/database/DatabaseConfig.ts";
+import { unknown } from "zod";
 
 function gracefulShutdown(signal: string, server: Server) {
   console.log(`${signal} signal received: closing HTTP server!`);
@@ -9,7 +11,10 @@ function gracefulShutdown(signal: string, server: Server) {
   });
 }
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
+  const databaseManager = DatabaseDrizzle.create();
+  const x = await databaseManager.connect();
+  const app = createApp(databaseManager);
   const server = app.listen(EnvConfig.get().port(), () => {
     console.log(`Listening on port ${EnvConfig.get().port()}`);
   });
@@ -23,4 +28,8 @@ function bootstrap(): void {
   });
 }
 
-bootstrap();
+bootstrap()
+  .then()
+  .catch((e: unknown) => {
+    console.log(e);
+  });

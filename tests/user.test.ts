@@ -1,12 +1,17 @@
 import request from "supertest";
-import { app } from "../src/app.ts";
+
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { GenericContainer, type StartedTestContainer } from "testcontainers";
 import { execSync } from "node:child_process";
-import { pool } from "../src/config/DatabaseConfig.ts";
+import { createApp } from "../src/app.ts";
+import {
+  DatabaseDrizzle,
+  type DatabaseManager,
+} from "../src/infra/database/DatabaseConfig.ts";
 
 describe("GET /user", () => {
   let container: StartedTestContainer;
+  let dbManager: DatabaseManager;
   beforeAll(async () => {
     container = await new GenericContainer("postgres")
       .withExposedPorts({ container: 5432, host: 5432 })
@@ -16,17 +21,20 @@ describe("GET /user", () => {
         POSTGRES_DB: "db",
       })
       .start();
+
+    dbManager = DatabaseDrizzle.create();
     execSync("pnpm drizzle-kit push", {
       stdio: "inherit",
     });
   }, 60000);
 
   afterAll(async () => {
-    await pool.end();
+    await dbManager.disconnect();
     await container.stop();
   });
 
   it("shoul return code 201", async () => {
+    const app = createApp(dbManager);
     const res = await request(app)
       .post("/user")
       .send({
@@ -41,6 +49,7 @@ describe("GET /user", () => {
   });
 
   it("should return code 409", async () => {
+    const app = createApp(dbManager);
     const user = {
       email: "fail@failure.com",
       password: "12345678910",
