@@ -37,7 +37,7 @@ export class DatabaseDrizzle implements DatabaseManager {
     await this.pool.end();
   }
 
-  getDatabase() {
+  getDatabase(): DatabaseType {
     return this.database;
   }
 }

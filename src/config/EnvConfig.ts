@@ -32,14 +32,7 @@ export class EnvConfig {
   static get(): EnvConfig {
     if (this.env != null) return this.env;
 
-    if (process.env.APP_ENV) {
-      const file = this.environmentFileConfigResolve(process.env.APP_ENV);
-      dotenv.config({
-        path: path.join(import.meta.dirname, `../../${file}`),
-        quiet: true,
-        debug: false,
-      });
-    }
+    this.loadEnviromentVariables();
 
     const processVars = {
       DATABASE_URL: process.env.DATABASE_URL,
@@ -55,9 +48,24 @@ export class EnvConfig {
     return this.env;
   }
 
-  private static environmentFileConfigResolve(env: string) {
-    if (env === "TEST") return ".env.test";
-    return ".env.development";
+  private static loadEnviromentVariables() {
+    const appEnv = process.env.APP_ENV;
+    if (!appEnv || appEnv === "PRODUCTION") return;
+
+    const fileMap: Record<Exclude<Environment, "PRODUCTION">, string> = {
+      TEST: ".env.test",
+      DEVELOPMENT: ".env.development",
+    };
+
+    const file = fileMap[appEnv as Exclude<Environment, "PRODUCTION">];
+    if (!file) return;
+
+    dotenv.config({
+      path: path.join(import.meta.dirname, `../../${file}`),
+      override: false,
+      quiet: true,
+      debug: false,
+    });
   }
 
   databaseURL() {
