@@ -7,8 +7,8 @@ const createUserSchema = z.strictObject({
   email: z.email(),
   password: z
     .string()
-    .max(UserConstraints.USERNAME_MAX_LENGTH)
-    .min(UserConstraints.USERNAME_MIN_LENGTH),
+    .max(UserConstraints.PASSWORD_MAX_LENGTH)
+    .min(UserConstraints.PASSWORD_MIN_LENGTH),
   username: z
     .string()
     .min(UserConstraints.USERNAME_MIN_LENGTH)

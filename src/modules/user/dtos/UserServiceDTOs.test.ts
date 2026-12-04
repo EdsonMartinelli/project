@@ -11,7 +11,7 @@ describe("CreateUserServiceDTO tests", () => {
   it("should return success when user input fields is ok", async () => {
     const data = {
       email: "test@test.com",
-      password: "1234",
+      password: "12345678910",
       username: "test",
     };
     const user = CreateUserServiceDTO.create(data);
