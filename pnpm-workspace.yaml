@@ -2,3 +2,7 @@ allowBuilds:
   esbuild: true
   unrs-resolver: true
   "@parcel/watcher": true
+  argon2: true
+  cpu-features: true
+  protobufjs: true
+  ssh2: true

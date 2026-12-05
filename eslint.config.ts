@@ -5,16 +5,19 @@ import { defineConfig } from "eslint/config";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 export default defineConfig([
+  tseslint.configs.recommended,
+  eslintConfigPrettier,
   {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
     plugins: { js },
     extends: ["js/recommended"],
-    languageOptions: { globals: { ...globals.browser, ...globals.jest } },
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.jest, ...globals.node },
+    },
     rules: {
-      "no-unused-vars": "warn",
+      "no-unused-vars": 0,
+      "@typescript-eslint/no-unused-vars": 0,
       "no-undef": "warn",
     },
   },
-  tseslint.configs.recommended,
-  eslintConfigPrettier,
 ]);

@@ -1,14 +1,18 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
-import { userRouter } from "./routes/user.routes.ts";
-import { healthRouter } from "./routes/health.routes.ts";
+import { createUserRoutes } from "./routes/user.routes.ts";
+import { createHealthCheckRouter } from "./routes/health.routes.ts";
+import type { DatabaseManager } from "./infra/database/DatabaseConfig.ts";
 
-export const app: Express = express();
+export function createApp(databaseManager: DatabaseManager) {
+  const app: Express = express();
 
-app.use(cors());
-app.use(helmet());
-app.use(express.json());
+  app.use(cors());
+  app.use(helmet());
+  app.use(express.json());
 
-app.use("/user", userRouter);
-app.use("/health-check", healthRouter);
+  app.use("/user", createUserRoutes(databaseManager));
+  app.use("/health-check", createHealthCheckRouter());
+  return app;
+}

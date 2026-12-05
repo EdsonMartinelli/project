@@ -9,7 +9,10 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/db
+      PORT: 3000
+      SECRET: secret
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
