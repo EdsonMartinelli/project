@@ -18,7 +18,7 @@ export class CreateUserService {
     this.hasher = hasher;
   }
 
-  public create(
+  public async create(
     data: CreateUserServiceDTO,
   ): Promise<Result<UserServiceDTO, UserError>> {
     return this.generateUserId(data)

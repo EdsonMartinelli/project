@@ -10,8 +10,12 @@ export function createUserRoutes(databaseManager: DatabaseManager) {
     databaseManager,
   ).getController();
 
-  userRouter.post("/", (req: Request, res: Response) => {
+  userRouter.post("/create", (req: Request, res: Response) => {
     userController.createUser(req, res);
+  });
+
+  userRouter.post("/login", (req: Request, res: Response) => {
+    userController.loginUser(req, res);
   });
   return userRouter;
 }
