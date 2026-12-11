@@ -1,5 +1,5 @@
 import { pgTable, uuid, varchar } from "drizzle-orm/pg-core";
-import { UserConstraints } from "../../modules/user/constraints/UserConstraints.ts";
+import { UserConstraints } from "../../constraints/UserConstraints.ts";
 
 export const usersTable = pgTable("users", {
   id: uuid().primaryKey().unique(),

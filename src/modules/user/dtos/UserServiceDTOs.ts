@@ -1,6 +1,6 @@
 import z from "zod";
 import { ResultBuilder, type Result } from "../../../shared/results/Result.ts";
-import { UserConstraints } from "../constraints/UserConstraints.ts";
+import { UserConstraints } from "../../../constraints/UserConstraints.ts";
 import { InvalidFieldsUser, type UserError } from "../errors/UserError.ts";
 
 const createUserSchema = z.strictObject({
@@ -13,14 +13,6 @@ const createUserSchema = z.strictObject({
     .string()
     .min(UserConstraints.USERNAME_MIN_LENGTH)
     .max(UserConstraints.USERNAME_MAX_LENGTH),
-});
-
-const loginUserSchema = z.strictObject({
-  email: z.email(),
-  password: z
-    .string()
-    .max(UserConstraints.PASSWORD_MAX_LENGTH)
-    .min(UserConstraints.PASSWORD_MIN_LENGTH),
 });
 
 export class CreateUserServiceDTO {
@@ -44,24 +36,6 @@ export class CreateUserServiceDTO {
     const result = createUserSchema.safeParse(data);
     if (!result.success) return ResultBuilder.fail(new InvalidFieldsUser());
     return ResultBuilder.ok(new CreateUserServiceDTO(result.data));
-  }
-}
-
-export class LoginUserServiceDTO {
-  public readonly email: string;
-  public readonly password: string;
-
-  private constructor(data: { email: string; password: string }) {
-    this.email = data.email;
-    this.password = data.password;
-  }
-
-  static create(
-    data: Record<string, string>,
-  ): Result<LoginUserServiceDTO, UserError> {
-    const result = loginUserSchema.safeParse(data);
-    if (!result.success) return ResultBuilder.fail(new InvalidFieldsUser());
-    return ResultBuilder.ok(new LoginUserServiceDTO(result.data));
   }
 }
 

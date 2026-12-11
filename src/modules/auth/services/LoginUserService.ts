@@ -1,26 +1,27 @@
 import { ResultBuilder, type Result } from "../../../shared/results/Result.ts";
-import { LoginUserServiceDTO } from "../dtos/UserServiceDTOs.ts";
-import type { IUserRepository } from "../repositories/IUserRepository.ts";
 import type { IHasher } from "../../../shared/hash/Hasher.ts";
-import { UserDoesNotExist, type UserError } from "../errors/UserError.ts";
-import type { UserRepositoryDTO } from "../dtos/UserRepositoryDTOs.ts";
+import { UserDoesNotExist } from "../../user/errors/UserError.ts";
+import type { UserRepositoryDTO } from "../../user/dtos/UserRepositoryDTOs.ts";
+import type { LoginUserServiceDTO } from "../dtos/AuthServiceDTOs.ts";
+import type { AuthError } from "../errors/AuthErrors.ts";
+import type { IAuthRepository } from "../repositories/IAuthRepository.ts";
 
 type LoginAndUser = {
   user: UserRepositoryDTO;
   login: LoginUserServiceDTO;
 };
 export class LoginUserService {
-  private userRepository: IUserRepository;
+  private authRepository: IAuthRepository;
   private hasher: IHasher;
 
-  constructor(userRepository: IUserRepository, hasher: IHasher) {
-    this.userRepository = userRepository;
+  constructor(authRepository: IAuthRepository, hasher: IHasher) {
+    this.authRepository = authRepository;
     this.hasher = hasher;
   }
 
   public async login(
     data: LoginUserServiceDTO,
-  ): Promise<Result<{ message: string }, UserError>> {
+  ): Promise<Result<{ message: string }, AuthError>> {
     return ResultBuilder.ok(data)
       .asynchronous()
       .bind(this.searchUserInDB)
@@ -30,17 +31,17 @@ export class LoginUserService {
 
   private searchUserInDB = async (
     userInfo: LoginUserServiceDTO,
-  ): Promise<Result<LoginAndUser, UserError>> => {
-    const user = await this.userRepository.findUserByEmail(userInfo.email);
+  ): Promise<Result<LoginAndUser, AuthError>> => {
+    const user = await this.authRepository.authByEmail(userInfo.email);
 
     return ResultBuilder.unwrap(user, {
-      onSuccess: (data): Result<LoginAndUser, UserError> => {
+      onSuccess: (data): Result<LoginAndUser, AuthError> => {
         return ResultBuilder.ok({
           user: data,
           login: userInfo,
         });
       },
-      onFailure: (error): Result<LoginAndUser, UserError> => {
+      onFailure: (error): Result<LoginAndUser, AuthError> => {
         return ResultBuilder.fail(error);
       },
     });
@@ -48,19 +49,19 @@ export class LoginUserService {
 
   private validateUserPassword = async (
     data: LoginAndUser,
-  ): Promise<Result<{ message: string }, UserError>> => {
+  ): Promise<Result<{ message: string }, AuthError>> => {
     const x = await this.hasher.compare(
       data.login.password,
       data.user.password,
     );
 
     return ResultBuilder.unwrap(x, {
-      onSuccess: (data): Result<{ message: string }, UserError> => {
+      onSuccess: (data): Result<{ message: string }, AuthError> => {
         return ResultBuilder.ok({
           message: "User do login with success",
         });
       },
-      onFailure: (error): Result<{ message: string }, UserError> => {
+      onFailure: (error): Result<{ message: string }, AuthError> => {
         return ResultBuilder.fail(new UserDoesNotExist());
       },
     });
