@@ -12,6 +12,7 @@ const userErrorStatusMap: Record<UserErrorKind, number> = {
   INTERNAL: 500,
   DUPLICATED_USER: 409,
   INVALID_FIELDS: 400,
+  USER_DOES_NOT_EXIST: 400,
 };
 
 export class UserController {

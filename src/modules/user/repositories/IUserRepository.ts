@@ -6,4 +6,7 @@ export interface IUserRepository {
   createUser: (
     user: UserRepositoryDTO,
   ) => Promise<Result<UserRepositoryDTO, UserError>>;
+  findUserByEmail: (
+    email: string,
+  ) => Promise<Result<UserRepositoryDTO, UserError>>;
 }
