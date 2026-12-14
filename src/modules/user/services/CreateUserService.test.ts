@@ -11,13 +11,13 @@ import type {
   UserServiceDTO,
 } from "../dtos/UserServiceDTOs.ts";
 import type { IUserRepository } from "../repositories/IUserRepository.ts";
-import { UserRepositoryDTO } from "../dtos/UserRepositoryDTOs.ts";
 import { randomUUID } from "node:crypto";
 import { type IHasher } from "../../../shared/hash/Hasher.ts";
 import { DuplicatedUser, type UserError } from "../errors/UserError.ts";
+import type { HasherError } from "../../../shared/hash/errors/HasherError.ts";
 
 class FakeUserRepository implements IUserRepository {
-  private db: UserRepositoryDTO[] = [
+  private db: UserServiceDTO[] = [
     {
       id: randomUUID(),
       email: "fail@fail.com",
@@ -26,9 +26,7 @@ class FakeUserRepository implements IUserRepository {
     },
   ];
 
-  createUser(
-    data: UserRepositoryDTO,
-  ): Promise<Result<UserRepositoryDTO, UserError>> {
+  createUser(data: UserServiceDTO): Promise<Result<UserServiceDTO, UserError>> {
     const alreadyUsed = this.db.some((d) => {
       if (d.email == data.email) {
         return true;
@@ -44,10 +42,13 @@ class FakeUserRepository implements IUserRepository {
 }
 
 class FakeHasher implements IHasher {
-  async hash(value: string): Promise<Result<string, string>> {
+  async hash(value: string): Promise<Result<string, HasherError>> {
     return Promise.resolve(new Success(value));
   }
-  async compare(value: string, hash: string): Promise<Result<boolean, string>> {
+  async compare(
+    value: string,
+    hash: string,
+  ): Promise<Result<boolean, HasherError>> {
     return Promise.resolve(new Success(true));
   }
 }

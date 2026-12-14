@@ -3,7 +3,7 @@ import { Hasher } from "../../../shared/hash/Hasher.ts";
 
 import { LoginUserService } from "../../auth/services/LoginUserService.ts";
 import { AuthController } from "../controllers/AuthController.ts";
-import { AuthRepository } from "../repositories/AuthRepository.ts";
+import { AuthRepository } from "../../../infra/repositories/AuthRepository.ts";
 
 export class AuthControllerFactory {
   private authController: AuthController;

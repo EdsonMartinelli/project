@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { ResultBuilder, type Result } from "../../../shared/results/Result.ts";
-import { UserRepositoryDTO } from "../dtos/UserRepositoryDTOs.ts";
 import {
   CreateUserServiceDTO,
   UserServiceDTO,
@@ -25,7 +24,6 @@ export class CreateUserService {
       .asynchronous()
       .bind(this.generatePasswordHash)
       .bind(this.saveUserInDB)
-      .bindSync(this.getServiceType)
       .finish();
   }
 
@@ -59,15 +57,8 @@ export class CreateUserService {
 
   private saveUserInDB = async (
     user: UserServiceDTO,
-  ): Promise<Result<UserRepositoryDTO, UserError>> => {
-    const userRepository = UserRepositoryDTO.create({
-      id: user.id,
-      email: user.email,
-      password: user.password,
-      username: user.username,
-    });
-
-    const userCreated = await this.userRepository.createUser(userRepository);
+  ): Promise<Result<UserServiceDTO, UserError>> => {
+    const userCreated = await this.userRepository.createUser(user);
     return ResultBuilder.unwrap(userCreated, {
       onSuccess: (data): Result<UserServiceDTO, UserError> => {
         return ResultBuilder.ok(data);
@@ -77,16 +68,4 @@ export class CreateUserService {
       },
     });
   };
-
-  private getServiceType(
-    user: UserRepositoryDTO,
-  ): Result<UserServiceDTO, UserError> {
-    const userConverted = UserServiceDTO.create({
-      id: user.id,
-      email: user.email,
-      password: user.password,
-      username: user.username,
-    });
-    return ResultBuilder.ok(userConverted);
-  }
 }

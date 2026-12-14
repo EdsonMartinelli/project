@@ -47,7 +47,7 @@ describe("GET /user", () => {
   it("should return code 201", async () => {
     const app = createApp(dbManager);
     const res = await request(app)
-      .post("/user")
+      .post("/user/create")
       .send({
         email: "success@success.com",
         password: "12345678910",
@@ -66,7 +66,7 @@ describe("GET /user", () => {
       password: "12345678910",
       username: "failure",
     };
-    const res = await request(app).post("/user").send(user).expect(409);
+    const res = await request(app).post("/user/create").send(user).expect(409);
   });
 
   it("should return code 409 when email is already used", async () => {
@@ -76,7 +76,7 @@ describe("GET /user", () => {
       password: "12345678910",
       username: "failure",
     };
-    const res = await request(app).post("/user").send(user).expect(409);
+    const res = await request(app).post("/user/create").send(user).expect(409);
   });
 
   it("should return code 400 when email is malformed", async () => {
@@ -86,7 +86,7 @@ describe("GET /user", () => {
       password: "12345678910",
       username: "failure",
     };
-    const res = await request(app).post("/user").send(user).expect(400);
+    const res = await request(app).post("/user/create").send(user).expect(400);
   });
 
   it("should return code 400 when password is short", async () => {
@@ -96,7 +96,7 @@ describe("GET /user", () => {
       password: "123",
       username: "failure",
     };
-    const res = await request(app).post("/user").send(user).expect(400);
+    const res = await request(app).post("/user/create").send(user).expect(400);
   });
 
   it("should return code 400 when username is too long", async () => {
@@ -106,6 +106,6 @@ describe("GET /user", () => {
       password: "123",
       username: "failurefailurefailurefailurefailure",
     };
-    const res = await request(app).post("/user").send(user).expect(400);
+    const res = await request(app).post("/user/create").send(user).expect(400);
   });
 });
