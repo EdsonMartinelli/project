@@ -8,7 +8,7 @@ import {
   type AuthError,
 } from "../../modules/auth/errors/AuthErrors.ts";
 import type { IAuthRepository } from "../../modules/auth/repositories/IAuthRepository.ts";
-import { UserServiceDTO } from "../../modules/user/dtos/UserServiceDTOs.ts";
+import { AuthRepositoryDTO } from "./dtos/AuthRepositoryDTOs.ts";
 
 export class AuthRepository implements IAuthRepository {
   private databaseManager: DatabaseManager;
@@ -16,7 +16,9 @@ export class AuthRepository implements IAuthRepository {
   constructor(database: DatabaseManager) {
     this.databaseManager = database;
   }
-  async authByEmail(email: string): Promise<Result<UserServiceDTO, AuthError>> {
+  async authByEmail(
+    email: string,
+  ): Promise<Result<AuthRepositoryDTO, AuthError>> {
     try {
       const users = await this.databaseManager
         .getDatabase()
@@ -26,7 +28,7 @@ export class AuthRepository implements IAuthRepository {
       if (users[0] == undefined) {
         return ResultBuilder.fail(new UserDoesNotExist());
       }
-      return ResultBuilder.ok(UserServiceDTO.create(users[0]));
+      return ResultBuilder.ok(AuthRepositoryDTO.create(users[0]));
     } catch (e: unknown) {
       return ResultBuilder.fail(new InternalError());
     }

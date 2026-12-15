@@ -61,7 +61,14 @@ export class CreateUserService {
     const userCreated = await this.userRepository.createUser(user);
     return ResultBuilder.unwrap(userCreated, {
       onSuccess: (data): Result<UserServiceDTO, UserError> => {
-        return ResultBuilder.ok(data);
+        return ResultBuilder.ok(
+          UserServiceDTO.create({
+            id: data.id,
+            email: data.email,
+            password: data.password,
+            username: data.username,
+          }),
+        );
       },
       onFailure: (error): Result<UserServiceDTO, UserError> => {
         return ResultBuilder.fail(error);

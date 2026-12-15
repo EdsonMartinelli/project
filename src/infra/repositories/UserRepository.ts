@@ -12,7 +12,7 @@ import {
 import { DatabaseError } from "pg";
 import { PGConstraints } from "../database/constraints/PGConstraints.ts";
 import { usersTable } from "../database/schema.ts";
-import { UserServiceDTO } from "../../modules/user/dtos/UserServiceDTOs.ts";
+import type { UserServiceDTO } from "../../modules/user/dtos/UserServiceDTOs.ts";
 
 export class UserRepository implements IUserRepository {
   private databaseManager: DatabaseManager;
@@ -22,21 +22,18 @@ export class UserRepository implements IUserRepository {
   }
   async createUser(
     newUser: UserServiceDTO,
-  ): Promise<Result<UserServiceDTO, UserError>> {
+  ): Promise<Result<UserRepositoryDTO, UserError>> {
     try {
-      const userToInsert = UserRepositoryDTO.create({
+      const user = UserRepositoryDTO.create({
         id: newUser.id,
         email: newUser.email,
         password: newUser.password,
         username: newUser.username,
       });
 
-      await this.databaseManager
-        .getDatabase()
-        .insert(usersTable)
-        .values(userToInsert);
+      await this.databaseManager.getDatabase().insert(usersTable).values(user);
 
-      return ResultBuilder.ok(newUser);
+      return ResultBuilder.ok(user);
     } catch (e: unknown) {
       if (
         e instanceof DrizzleQueryError &&
@@ -52,7 +49,7 @@ export class UserRepository implements IUserRepository {
 
   async findUserByEmail(
     email: string,
-  ): Promise<Result<UserServiceDTO, UserError>> {
+  ): Promise<Result<UserRepositoryDTO, UserError>> {
     try {
       const users = await this.databaseManager
         .getDatabase()
@@ -63,7 +60,7 @@ export class UserRepository implements IUserRepository {
         return ResultBuilder.fail(new UserDoesNotExist());
       }
 
-      const user = UserServiceDTO.create({
+      const user = UserRepositoryDTO.create({
         id: users[0].id,
         email: users[0].email,
         password: users[0].password,

@@ -1,13 +1,15 @@
 import { ResultBuilder, type Result } from "../../../shared/results/Result.ts";
 import type { IHasher } from "../../../shared/hash/Hasher.ts";
 import { UserDoesNotExist } from "../../user/errors/UserError.ts";
-import type { UserRepositoryDTO } from "../../user/dtos/UserRepositoryDTOs.ts";
-import type { LoginUserServiceDTO } from "../dtos/AuthServiceDTOs.ts";
+import {
+  AuthServiceDTO,
+  type LoginUserServiceDTO,
+} from "../dtos/AuthServiceDTOs.ts";
 import type { AuthError } from "../errors/AuthErrors.ts";
 import type { IAuthRepository } from "../repositories/IAuthRepository.ts";
 
 type LoginAndUser = {
-  user: UserRepositoryDTO;
+  user: AuthServiceDTO;
   login: LoginUserServiceDTO;
 };
 export class LoginUserService {
@@ -37,7 +39,12 @@ export class LoginUserService {
     return ResultBuilder.unwrap(user, {
       onSuccess: (data): Result<LoginAndUser, AuthError> => {
         return ResultBuilder.ok({
-          user: data,
+          user: AuthServiceDTO.create({
+            id: data.id,
+            email: data.email,
+            password: data.password,
+            username: data.username,
+          }),
           login: userInfo,
         });
       },
@@ -50,12 +57,12 @@ export class LoginUserService {
   private validateUserPassword = async (
     data: LoginAndUser,
   ): Promise<Result<{ message: string }, AuthError>> => {
-    const x = await this.hasher.compare(
+    const comparedPassword = await this.hasher.compare(
       data.login.password,
       data.user.password,
     );
 
-    return ResultBuilder.unwrap(x, {
+    return ResultBuilder.unwrap(comparedPassword, {
       onSuccess: (data): Result<{ message: string }, AuthError> => {
         return ResultBuilder.ok({
           message: "User do login with success",
