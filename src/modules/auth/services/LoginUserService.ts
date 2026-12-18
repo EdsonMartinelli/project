@@ -1,12 +1,12 @@
+import type { IHasher } from "../../../shared/contracts/IHasher.ts";
 import { ResultBuilder, type Result } from "../../../shared/results/Result.ts";
-import type { IHasher } from "../../../shared/hash/Hasher.ts";
 import { UserDoesNotExist } from "../../user/errors/UserError.ts";
 import {
   AuthServiceDTO,
   type LoginUserServiceDTO,
 } from "../dtos/AuthServiceDTOs.ts";
-import type { AuthError } from "../errors/AuthErrors.ts";
-import type { IAuthRepository } from "../repositories/IAuthRepository.ts";
+import { AuthInternalError, type AuthError } from "../errors/AuthErrors.ts";
+import type { IAuthRepository } from "./IAuthRepository.ts";
 
 type LoginAndUser = {
   user: AuthServiceDTO;
@@ -38,6 +38,9 @@ export class LoginUserService {
 
     return ResultBuilder.unwrap(user, {
       onSuccess: (data): Result<LoginAndUser, AuthError> => {
+        if (data === null) {
+          return ResultBuilder.fail(new UserDoesNotExist());
+        }
         return ResultBuilder.ok({
           user: AuthServiceDTO.create({
             id: data.id,
@@ -49,7 +52,7 @@ export class LoginUserService {
         });
       },
       onFailure: (error): Result<LoginAndUser, AuthError> => {
-        return ResultBuilder.fail(error);
+        return ResultBuilder.fail(new AuthInternalError());
       },
     });
   };
@@ -64,9 +67,12 @@ export class LoginUserService {
 
     return ResultBuilder.unwrap(comparedPassword, {
       onSuccess: (data): Result<{ message: string }, AuthError> => {
-        return ResultBuilder.ok({
-          message: "User do login with success",
-        });
+        if (data) {
+          return ResultBuilder.ok({
+            message: "User do login with success",
+          });
+        }
+        return ResultBuilder.fail(new UserDoesNotExist());
       },
       onFailure: (error): Result<{ message: string }, AuthError> => {
         return ResultBuilder.fail(new UserDoesNotExist());

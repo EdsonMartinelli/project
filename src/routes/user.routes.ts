@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { UserControllerFactory } from "../modules/user/factories/UserControllerFactory.ts";
+import { UserControllerFactory } from "../modules/user/UserControllerFactory.ts";
 import type { UserController } from "../modules/user/controllers/UserController.ts";
 import type { DatabaseManager } from "../infra/database/DatabaseConfig.ts";
 import type { AuthController } from "../modules/auth/controllers/AuthController.ts";

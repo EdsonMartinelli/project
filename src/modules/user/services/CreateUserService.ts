@@ -4,9 +4,9 @@ import {
   CreateUserServiceDTO,
   UserServiceDTO,
 } from "../dtos/UserServiceDTOs.ts";
-import type { IUserRepository } from "../repositories/IUserRepository.ts";
-import type { IHasher } from "../../../shared/hash/Hasher.ts";
-import { InternalError, type UserError } from "../errors/UserError.ts";
+import type { IUserRepository } from "./IUserRepository.ts";
+import { UserInternalError, type UserError } from "../errors/UserError.ts";
+import type { IHasher } from "../../../shared/contracts/IHasher.ts";
 
 export class CreateUserService {
   private userRepository: IUserRepository;
@@ -50,7 +50,7 @@ export class CreateUserService {
         );
       },
       onFailure: (error): Result<UserServiceDTO, UserError> => {
-        return ResultBuilder.fail(new InternalError());
+        return ResultBuilder.fail(new UserInternalError());
       },
     });
   };
@@ -71,7 +71,7 @@ export class CreateUserService {
         );
       },
       onFailure: (error): Result<UserServiceDTO, UserError> => {
-        return ResultBuilder.fail(error);
+        return ResultBuilder.fail(new UserInternalError());
       },
     });
   };

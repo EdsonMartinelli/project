@@ -20,7 +20,7 @@ export class UserDoesNotExist implements UserError {
   public readonly kind = "USER_DOES_NOT_EXIST";
   public readonly message: string = "User does not exist!";
 }
-export class InternalError implements UserError {
+export class UserInternalError implements UserError {
   public readonly kind = "INTERNAL";
   public readonly message: string = "Internal Error!";
 }

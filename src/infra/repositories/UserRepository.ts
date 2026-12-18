@@ -1,18 +1,18 @@
 import { DrizzleQueryError, eq } from "drizzle-orm";
-import type { IUserRepository } from "../../modules/user/repositories/IUserRepository.ts";
+import type { IUserRepository } from "../../modules/user/services/IUserRepository.ts";
 import type { DatabaseManager } from "../database/DatabaseConfig.ts";
 import { UserRepositoryDTO } from "./dtos/UserRepositoryDTOs.ts";
 import { ResultBuilder, type Result } from "../../shared/results/Result.ts";
-import {
-  DuplicatedUser,
-  InternalError,
-  UserDoesNotExist,
-  type UserError,
-} from "../../modules/user/errors/UserError.ts";
 import { DatabaseError } from "pg";
 import { PGConstraints } from "../database/constraints/PGConstraints.ts";
 import { usersTable } from "../database/schema.ts";
 import type { UserServiceDTO } from "../../modules/user/dtos/UserServiceDTOs.ts";
+import {
+  DuplicatedUser,
+  UserDoesNotExist,
+  UserInternalError,
+  type UserError,
+} from "../../modules/user/errors/UserError.ts";
 
 export class UserRepository implements IUserRepository {
   private databaseManager: DatabaseManager;
@@ -43,7 +43,7 @@ export class UserRepository implements IUserRepository {
         return ResultBuilder.fail(new DuplicatedUser());
       }
 
-      return ResultBuilder.fail(new InternalError());
+      return ResultBuilder.fail(new UserInternalError());
     }
   }
 
@@ -69,7 +69,7 @@ export class UserRepository implements IUserRepository {
 
       return ResultBuilder.ok(user);
     } catch (e: unknown) {
-      return ResultBuilder.fail(new InternalError());
+      return ResultBuilder.fail(new UserInternalError());
     }
   }
 }

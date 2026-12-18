@@ -10,11 +10,14 @@ import type {
   CreateUserServiceDTO,
   UserServiceDTO,
 } from "../dtos/UserServiceDTOs.ts";
-import type { IUserRepository } from "../repositories/IUserRepository.ts";
+import type { IUserRepository } from "./IUserRepository.ts";
 import { randomUUID } from "node:crypto";
-import { type IHasher } from "../../../shared/hash/Hasher.ts";
+
 import { DuplicatedUser, type UserError } from "../errors/UserError.ts";
-import type { HasherError } from "../../../shared/hash/errors/HasherError.ts";
+import type {
+  HasherError,
+  IHasher,
+} from "../../../shared/contracts/IHasher.ts";
 
 class FakeUserRepository implements IUserRepository {
   private db: UserServiceDTO[] = [

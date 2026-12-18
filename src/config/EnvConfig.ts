@@ -6,26 +6,30 @@ const config = z.strictObject({
   ENVIRONMENT: z.literal(["TEST", "DEVELOPMENT", "PRODUCTION"]),
   DATABASE_URL: z.string(),
   PORT: z.coerce.number().nonnegative().int(),
-  SECRET: z.string(),
+  HASH_SECRET: z.string(),
+  JWT_SECRET: z.string(),
 });
 
 type Environment = "TEST" | "DEVELOPMENT" | "PRODUCTION";
 export class EnvConfig {
   private DATABASE_URL: string;
   private PORT: number = 3000;
-  private SECRET: string;
+  private HASH_SECRET: string;
+  private JWT_SECRET: string;
   private ENVIRONMENT: Environment;
   private static env: EnvConfig | null;
 
   private constructor(data: {
     DATABASE_URL: string;
     PORT: number;
-    SECRET: string;
+    HASH_SECRET: string;
+    JWT_SECRET: string;
     ENVIRONMENT: Environment;
   }) {
     this.DATABASE_URL = data.DATABASE_URL;
     this.PORT = data.PORT;
-    this.SECRET = data.SECRET;
+    this.HASH_SECRET = data.HASH_SECRET;
+    this.JWT_SECRET = data.JWT_SECRET;
     this.ENVIRONMENT = data.ENVIRONMENT;
   }
 
@@ -37,7 +41,8 @@ export class EnvConfig {
     const processVars = {
       DATABASE_URL: process.env.DATABASE_URL,
       PORT: process.env.PORT,
-      SECRET: process.env.SECRET,
+      HASH_SECRET: process.env.HASH_SECRET,
+      JWT_SECRET: process.env.JWT_SECRET,
       ENVIRONMENT: process.env.APP_ENV,
     };
     const configAssert = config.safeParse(processVars);
@@ -76,7 +81,11 @@ export class EnvConfig {
     return this.PORT;
   }
 
-  secret() {
-    return this.SECRET;
+  hashSecret() {
+    return this.HASH_SECRET;
+  }
+
+  jwtSecret() {
+    return this.JWT_SECRET;
   }
 }

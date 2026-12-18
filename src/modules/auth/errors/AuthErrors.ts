@@ -10,7 +10,7 @@ export class UserDoesNotExist implements AuthError {
   public readonly kind = "USER_DOES_NOT_EXIST";
   public readonly message: string = "User does not exist!";
 }
-export class InternalError implements AuthError {
+export class AuthInternalError implements AuthError {
   public readonly kind = "INTERNAL";
   public readonly message: string = "Internal Error!";
 }
